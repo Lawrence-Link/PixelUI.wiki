@@ -7,9 +7,9 @@ PixelUI is an embedded UI library based on u8g2 and ETL (Embedded Template Libra
 
 **Overview**
 - [**Quick Start**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide)
-  - [Load AppLauncher at boot]()
-  - [Construct your first app]()
-  - [Using Animations]()
+  - [Load AppLauncher at boot](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot)
+  - [Construct your first app](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app)
+  - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB)
   - [Using Widgets]()
   - [Using Non-block blinker]()
   - [Call Popups]()
