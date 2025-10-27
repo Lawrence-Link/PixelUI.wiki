@@ -1,20 +1,19 @@
-# Welcome to the PixelUI wiki!
+# Welcome to the PixelUI wiki! / 欢迎来到 PixelUI Wiki！
 
-PixelUI is an embedded UI library based on u8g2 and ETL (Embedded Template Library), designed for embedded systems.
+PixelUI is an embedded UI library based on u8g2lib and ETL (Embedded Template Library), designed for embedded systems.
+PixelUI 是为嵌入式系统设计的OLED UI，基于u8g2lib与ETL.
 
-📚 Table of Contents
-- [Project Structure]()
 
-**Overview**
-- [**Quick Start / 起床移植！**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide)
-  - [Load AppLauncher at boot / 启动时加载应用菜单作为App引导](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot)
-  - [Construct your first app 构建你的第一个App](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app)
-  - [Using Animations / 使用动画](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB)
-  - [Using Widgets / 使用Widgets]()
-  - [Using Non-block blinker / 使用非阻塞闪烁辅助类]()
-  - [Call Popups / 呼叫弹窗]()
-  - [Using IconView / 使用标准图标菜单]()
-  - [Using ListView / 使用标准列表菜单]()
+**Overview** 总览
+- [**Quick Start**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide) **起床移植！**
+  - [Load AppLauncher at boot](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot) **启动时加载应用菜单作为App引导**
+  - [Construct your first app](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app) **构建你的第一个App**
+  - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB) **使用动画**
+  - [Using Widgets]() **使用Widgets**
+  - [Using Non-block blinker]() **使用非阻塞闪烁辅助类**
+  - [Call Popups]() **呼叫弹窗**
+  - [Using IconView]() **使用标准图标菜单**
+  - [Using ListView]() **使用标准列表菜单**
 
 **Core Modules Explaination**
   - [Animation System]()
