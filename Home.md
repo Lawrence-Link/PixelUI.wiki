@@ -6,16 +6,15 @@ PixelUI is an embedded UI library based on u8g2 and ETL (Embedded Template Libra
 - [Project Structure]()
 
 **Overview**
-- [**Quick Start**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide)
-  - [Load AppLauncher at boot](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot)
-  - [Construct your first app](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app)
-  - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB)
-  - [Using Widgets]()
-  - [Using Non-block blinker]()
-  - [Call Popups]()
-  - [Using IconView]()
-  - [Using ListView]()
-  
+- [**Quick Start / 起床移植！**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide)
+  - [Load AppLauncher at boot / 启动时加载应用菜单作为App引导](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot)
+  - [Construct your first app 构建你的第一个App](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app)
+  - [Using Animations / 使用动画](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB)
+  - [Using Widgets / 使用Widgets]()
+  - [Using Non-block blinker / 使用非阻塞闪烁辅助类]()
+  - [Call Popups / 呼叫弹窗]()
+  - [Using IconView / 使用标准图标菜单]()
+  - [Using ListView / 使用标准列表菜单]()
 
 **Core Modules Explaination**
   - [Animation System]()
