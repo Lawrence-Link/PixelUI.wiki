@@ -1,7 +1,8 @@
-# Welcome to the PixelUI wiki! / 欢迎来到 PixelUI Wiki！
+# **Welcome to the PixelUI wiki! / 欢迎来到 PixelUI Wiki！**
 
-PixelUI is an embedded UI library based on u8g2lib and ETL (Embedded Template Library), designed for embedded systems.
-PixelUI 是为嵌入式系统设计的OLED UI，基于u8g2lib与ETL.
+PixelUI is an embedded UI library based on U8g2lib and ETL (Embedded Template Library), designed for embedded systems.
+
+PixelUI 是为嵌入式系统设计的OLED UI，基于U8g2lib与ETL.
 
 
 **Overview** 总览
@@ -11,7 +12,7 @@ PixelUI 是为嵌入式系统设计的OLED UI，基于u8g2lib与ETL.
   - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB) **使用动画**
   - [Using Widgets]() **使用Widgets**
   - [Using Non-block blinker]() **使用非阻塞闪烁辅助类**
-  - [Call Popups]() **呼叫弹窗**
+  - [Call Popups]() **弹窗**
   - [Using IconView]() **使用标准图标菜单**
   - [Using ListView]() **使用标准列表菜单**
 
@@ -26,7 +27,7 @@ PixelUI 是为嵌入式系统设计的OLED UI，基于u8g2lib与ETL.
 **Customization**
  - [Customize Popups]()
 
-# Project Structures:
+# Project Structures / 当前大体结构
 ```
 .
 ├── CMakeLists.txt
