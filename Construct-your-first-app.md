@@ -27,36 +27,30 @@ public:
     // e.g., , my_setting_widget(ui)
     {};
 
-    void draw() override;
-    bool handleInput(InputEvent event) override;
-    void onEnter(ExitCallback cb) override;
-    void onExit() override;
+    void draw() override;  // Called by renderer, to display context. 会被renderer调用，用来绘制UI上下文
+    bool handleInput(InputEvent event) override;  // App side input handling APP侧输入事件处理
+    void onEnter(ExitCallback cb) override; // called when entering the app (being pushed into the viewstack). 进入APP时调用（被压入视图栈）
+    void onExit() override; // called when exiting app (being popped out of the view stack). 被弹出视图栈的时候调用
+    void onPause() override; // called when new app being pushed into the viewstack, causing this one to pause. 新APP被压入视图堆栈，导致本应用暂停时调用
+    void onResume() override; // called when new app being resumed (upper one being popped out.) 当本应用恢复时, 上层应用被弹出堆栈时调用
 };
 ```
 
-### Private Member Varibles 
+--- 
 
-**私有成员变量**
+### Private Member Varibles / 私有成员变量
 
-Applications typically contain the following **core components**:
+Applications private member typically contain the following **core components**:
 
-应用程序通常包含以下**核心组件**：
+应用程序私有成员通常包含以下**核心组件**：
 
-1. **PixelUI& m_ui**: A reference to the framework's core UI interface, used to access system-level functions like drawing, animation, and coroutines.
+1. **PixelUI& m_ui**: A reference to the framework's core UI interface, used to access system-level functions like drawing, animation, and coroutines. 对框架核心 UI 接口的引用，用于访问系统级功能，例如绘图、动画和协程， 也提供对U8G2的直接调用
 
-**PixelUI& m_ui**：对框架核心 UI 接口的引用，用于访问系统级功能，例如绘图、动画和协程， 也提供对U8G2的直接调用
+2. **Widget Instances**: The primary building blocks of the UI, such as NumScroll, analog_clock, TextButton, and Label. UI 的主要图形要素，例如 `NumScroll`, `analog_clock`, `TextButton`, `Label`
 
-2. **Widget Instances**: The primary building blocks of the UI, such as NumScroll, analog_clock, TextButton, and Label.
+3. **FocusManager**: Manages user interaction focus. It determines which widget currently receives key events, crucial for applications using physical buttons or directional input. 管理光标交互焦点。它决定了当前哪个部件接收按键事件，这对于使用物理按钮或方向输入的应用程序至关重要。
 
-**组件实例**：UI 的主要构建块，例如 `NumScroll`, `analog_clock`, `TextButton`, `Label`
-
-3. **FocusManager**: Manages user interaction focus. It determines which widget currently receives key events, crucial for applications using physical buttons or directional input.
-
-**焦点管理器**：管理用户交互焦点。它决定了当前哪个部件接收按键事件，这对于使用物理按钮或方向输入的应用程序至关重要。
-
-4. **Animation varibles**: For animation positions.
-
-**动画变量**: 标定坐标
+4. **Animation varibles**: For animation positions. 动画变量，用来标定坐标
 
 ## 2. Lifecycle and Initialization ```(onEnter)``` / App生命周期：初始化
 The ```onEnter``` method is the application's entry point, used to perform all necessary setup and initialization.
