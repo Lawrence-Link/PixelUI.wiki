@@ -117,11 +117,11 @@ Heartbeat(ms) 方法： 定期调用 ui.Heartbeat(ms) 方法。参数 ms 是自�
 - Recommended Implementation: It is highly recommended to place the Heartbeat call within a timer interrupt service routine (ISR) for consistent timing.
 - 建议将 Heartbeat 调用放在定时器中断服务程序 (ISR) 中，实现不间断的计时。
 
-- Suggested Interval: A call interval of $\mathbf{5ms}$ is a great choice. This sets the time granularity for all UI-related events to $5$ milliseconds.
-- 建议间隔： 一个**$5\text{ms}$** 的调用间隔是非常好的选择。这将所有与 UI 相关的事件的时间粒度设置为 $5$ 毫秒。
+- Suggested Interval: A call interval of **5ms** is a great choice. This sets the time granularity for all UI-related events to $5$ milliseconds.
+- **5ms** 的调用间隔是非常好的选择，在这种情况下所有与 UI 相关的事件的时间粒度为 5毫秒。
 
 ```C++
-// Example within a Timer ISR (Conceptual)
+// Example within a Timer ISR 
 void HAL_TIM_PeriodElapsedCallback() {
     ui.Heartbeat(5); // Provide a 5ms heartbeat interval
 }
