@@ -6,7 +6,7 @@ PixelUI 是为嵌入式系统设计的OLED UI，基于U8g2lib与ETL.
 
 
 **Overview** 总览
-- [**Quick Start**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide) **起床移植！**
+- [**Quick Start**](https://github.com/Lawrence-Link/PixelUI/wiki/Quick-Start-Guide-%E2%80%90-%E5%BF%AB%E9%80%9F%E7%A7%BB%E6%A4%8D) **起床移植！**
   - [Load AppLauncher at boot](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot) **启动时加载应用菜单作为App引导**
   - [Construct your first app](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app) **构建你的第一个App**
   - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB) **使用动画**
