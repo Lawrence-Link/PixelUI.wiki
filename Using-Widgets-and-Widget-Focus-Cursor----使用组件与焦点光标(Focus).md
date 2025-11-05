@@ -35,4 +35,14 @@ TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h)
 ```
 
 ### Exported API / 导出API
+|API|功用|functionality|
+| :--- | :--- | :--- |
+void onLoad() override; | 调用入场动画 |
+void onOffload() override; | 析构 无实际用途 |
+void draw() override; | 绘制控件图形 |
+void setCallback(std::function<void()> cb) | 设置按下后的回调函数 |
+void setPosition(uint16_t x, uint16_t y) | 再次配置位置 |
+void setSize(uint16_t w, uint16_t h) | 配置按键宽高 |
+void setText(const char* text) | 配置按键文字内容 |
+
 
