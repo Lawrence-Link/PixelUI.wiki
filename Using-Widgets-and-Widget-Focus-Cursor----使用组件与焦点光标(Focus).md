@@ -21,4 +21,18 @@ All widgets are inherited from IWidget. You can integrate them into your applica
 | **`Histogram`** | Displays a bar chart for data visualization. | 显示用于数据可视化的条形图。 |
 | **`CurveChart`** | Displays a line graph for data visualization. | 显示用于数据可视化的曲线图。 |
 
-## NumScroll
+现在 PixelUI 对各种组件Widget的构造函数形式进行了统一来尽可能减少样板代码。一般情况下，组件Widget的构造函数会要求你提供以下内容：
+- 对PixelUI的引用
+- 方形Widget左上角的坐标 或 圆形Widget的圆心坐标
+- Widget外形大小宽(`Width`)高(`Height`)或者半径(`Radius`)
+- Widget其余需要在初始化时得知的参数（比如`Label`的弹出方向）
+
+## TextButton / 文字按键控件
+
+### Constructor Prototype / 构造函数原型
+```C++
+TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h) 
+```
+
+### Exported API / 导出API
+
