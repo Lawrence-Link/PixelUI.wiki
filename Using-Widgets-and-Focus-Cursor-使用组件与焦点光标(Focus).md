@@ -29,6 +29,9 @@ All widgets are inherited from IWidget. You can integrate them into your applica
 
 ## TextButton / 文字按键控件
 
+### Demonstration / 示意图
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/btn_wiki.png)
+
 ### Constructor Prototype / 构造函数原型
 ```C++
 TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char* text = "") 
@@ -37,27 +40,27 @@ TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h, const ch
 ### Exported API / 导出API
 |API|功用|Functionality|
 | :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
+void onLoad() override; | 调用入场动画 | Call to  activate loading animation |
+void onOffload() override; | 析构 无实际用途 | Call when being destructed, not used |
 void draw() override; | 绘制控件图形 | Draw the widget on display |
 void setCallback(std::function<void()> cb) | 设置按下后的回调函数 | Set callback function when being pushed |
 void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
 void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
 void setText(const char* text) | 配置文字内容 | Set the text content |
 
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/btn_wiki.png)
-
 ## CurveChart / 折线图
 
-> `CurveChart` internally maintains a ring float buffer, whose length is determined by the parameter `size_w_exp` at initialization. It cannot be modified later.
-
-> `CurveChart`内部会维护一个float环形缓冲区, Buffer的长度在初始化时由`size_w_exp`确定, 并不可再次被修改.
+### Demonstration / 示意图
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/curve_chart_wiki.png)
 
 ### Constructor Prototype / 构造函数原型
 ```C++
 CurveChart(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h, uint16_t size_w_exp, uint16_t size_h_exp, EXPAND_BASE base)
 ```
+
+> `CurveChart` internally maintains a ring float buffer, whose length is determined by the parameter `size_w_exp` at initialization. It cannot be modified later.
+
+> `CurveChart`内部会维护一个float环形缓冲区, Buffer的长度在初始化时由`size_w_exp`确定, 并不可再次被修改.
 
 ### Exported Base API / 导出的基础API
 |API|功用|Functionality|
@@ -79,9 +82,6 @@ float getAverageValue() const; | 获取历史平均值 | Get average value in th
 float getMinValue() const; | 获取历史最小值 | Get minimum value in the history |
 bool handleEvent(InputEvent event) | 接受输入事件 | To accept the input event |
 
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/curve_chart_wiki.png)
-
 ### Description / 备注声明
 `handleInput()` is generally managed by the app’s `FocusManager`. Upon receiving a `SELECT` event, the `CurveChart` expands based on `EXPAND_BASE` to the target size `size_w_exp` and `size_h_exp`; pressing it again (Sending `SELECT`) will collapse it. During this process, the Y-axis automatically scales according to the data, while the X-axis stretches or contracts to show or hide additional data points.
 
@@ -89,22 +89,50 @@ bool handleEvent(InputEvent event) | 接受输入事件 | To accept the input ev
 
 ## Histogram / 直方图
 
-> ** Basically the same as `CurveChart`. **
-
-> ** Basically the same as `CurveChart`. **
+### Demonstration / 示意图
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/histogram_wiki.png)
 
 > ** Basically the same as `CurveChart`. **
 
 > ** 同 `CurveChart` 基本一致 **
 
-> ** 同 `CurveChart` 基本一致 **
+> `Histogram` internally maintains a ring float buffer, whose length is determined by the parameter `size_w_exp` at initialization. It cannot be modified later.
 
-> ** 同 `CurveChart` 基本一致 **
+> `Histogram`内部会维护一个float环形缓冲区, Buffer的长度在初始化时由`size_w_exp`确定, 并不可再次被修改.
 
 ### Constructor Prototype / 构造函数原型
 ```C++
 Histogram(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h, uint16_t size_w_exp, uint16_t size_h_exp, EXPAND_BASE base)
 ```
 
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/histogram_wiki.png)
+## Analog Clock / 大表盘
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/analog_clock_wiki.png)
+
+### Constructor Prototype / 构造函数原型
+```C++
+Clock(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t radius)
+```
+
+## NumScroll / 选数框
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/NumScroll_wiki.png)
+
+### Constructor Prototype / 构造函数原型
+```C++
+NumScroll(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h)
+```
+
+## Label / 标题
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/Label_Wiki.png)
+
+### Constructor Prototype / 构造函数原型
+```C++
+Label::Label(PixelUI& ui, uint16_t x, uint16_t y, const char* content, POS pos, const uint8_t* font = u8g2_font_wqy12_t_gb2312)
+```
+
+## Brace / 展示框
+![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/brace_wiki.png)
+
+### Constructor Prototype / 构造函数原型
+```C++
+Brace::Brace(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h)
+```
