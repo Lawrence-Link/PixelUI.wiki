@@ -1,1 +1,1 @@
-![PixelUI](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/logo.png?raw=true)
+![PixelUI](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/logo_lores.png?raw=true)
