@@ -8,7 +8,7 @@
 
 All widgets are inherited from IWidget. You can integrate them into your applications by themselves(if there's no need for focusing) or alongside with FocusManagers.
 
-所有小组件都继承自 IWidget。你可以将它们单独应用到你的App程序中（如果不需要聚焦）或与 FocusManagers 一起集成（这样可以用焦点光标指向它， 让其捕获焦点或执行更多内容。）
+所有小组件都继承自 `IWidget`。你可以将它们单独应用到你的App程序中（如果不需要聚焦）或与 FocusManagers 一起集成（这样可以用焦点光标指向它， 让其捕获焦点或执行更多内容。）
 
 | Widget Class | Description | 中文描述 |
 | :--- | :--- | :--- |
@@ -112,6 +112,22 @@ Histogram(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t
 ```C++
 Clock(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t radius)
 ```
+
+### Exported Base API / 导出的基础API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void onLoad() override; | 调用入场动画 | Call load animation |
+void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
+void draw() override; | 绘制控件图形 | Draw the widget on display |
+void setPosition(uint16_t x, uint16_t y) | 再次设置位置 | Reconfigure the position |
+void setRadius(uint16_t w, uint16_t h) | 再次设置半径 | Reconfigure the width and the height |
+ 
+### Exported Data manipulation API / 导出的数据操作API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void setHour(uint8_t hour) | 设置小时 (0-12) | Set clock hour hand
+void setMinute(uint8_t minute) | 设置分钟 (0-60) | Set clock minute hand
+void setSecond(uint8_t second) | 设置秒 (0-60) | Set clock second hand
 
 ## NumScroll / 选数框
 ![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/NumScroll_wiki.png)
