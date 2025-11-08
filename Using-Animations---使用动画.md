@@ -50,10 +50,15 @@ void PixelUI::animate(int32_t& x, int32_t& y, int32_t targetX, int32_t targetY,
                       PROTECTION prot = PROTECTION::NOT_PROTECTED);
 ```
 
+#### 1.3 Animation Manager / 动画管理器
+AnimationManager was implemented to unify animation update and life cycle maintainance.
+
+![AnimationManager](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/Animation_Wiki2.png)
+
 ### 2. Rendering and Refresh Mechanism / 渲染与刷新机制
 The ```PixelUI``` framework uses an redraw mechanism to cut down unnecessary display updates. Understanding the ```markDirty``` and ```setContinousDraw``` features is crucial for handling both static UI and animations.
 
-PixelUI 框架使用一定的重绘机制来减少不必要的显示更新。理解 ```markDirty``` 和 ```setContinousDraw``` 功能对于处理静态 UI 和动画都至关重要。
+PixelUI 框架使用一定的重绘机制来减少不必要的显示更新。理解 ```markDirty``` 和 ```setContinousDraw``` 是非常之重要的。
 
 #### 2.1. Dirty Area Refresh / 脏区刷新
 In the standard operating mode (when ```continousMode_``` is ```false```), the ```PixelUI::renderer()``` function relies on the dirty flag (```isDirty_```) to determine if a redraw is needed.
@@ -68,14 +73,14 @@ In the standard operating mode (when ```continousMode_``` is ```false```), the `
 
  - **没有动画时**： 一旦所有动画完成，自动的重绘调用将停止。此时对 ```draw``` 的调用会停止，更新将会停止。 对于任何后续的静态 UI 更改（例如，按钮按下、状态切换），您必须手动调用 m_ui.markDirty() 来驱动刷新。
 
-### 2.2. Continous Draw Mode / 连续绘图模式
+### 2.2. Continous Draw Mode / 连续绘图模式 (建议)
 For applications that require a constantly running display loop (e.g., a clock face with seconds, or a complex visual effect not managed by the built-in ```animate``` function), you can enable continuous drawing.
 
-对于需要持续运行显示循环的应用（例如，带有秒钟的时钟界面，或不使用内置 ```animate``` 函数管理的复杂视觉效果），您可以启用连续绘图。
+对于需要持续运行显示循环的应用（例如，带有秒钟的时钟界面，或不使用内置 ```animate``` 函数管理的复杂视觉效果），可以启用连续绘图。
 
 - Activation: Set the continuous mode flag in your application's entry point:
 
-  - 激活： 在您的应用的 ```onEnter()``` 函数中设置连续模式标志：
+- 激活： 在 ```onEnter()``` 函数中设置连续模式标志：
 
 ```C++
 void onEnter(ExitCallback cb) override {
