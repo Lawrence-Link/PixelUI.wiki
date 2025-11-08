@@ -10,6 +10,8 @@ Users should utilize the `animate` methods encapsulated within the `PixelUI` cla
 
 用户应尽可能利用 `PixelUI` 主类中封装的 `animate` 方法。这些函数会自动创建、启动和管理动画，无需用户直接接触底层的 `Animation` 类。
 
+![animate function](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/animation_wiki.gif)
+
 #### 1.1. Animating a Single Value / 动画单个值
 
 Used to transition an integer variable from its current value to a target value.
