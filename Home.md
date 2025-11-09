@@ -10,8 +10,8 @@ PixelUI 是为嵌入式系统设计的OLED UI，基于U8g2lib与ETL.
   - [Load AppLauncher at boot](https://github.com/Lawrence-Link/PixelUI/wiki/Load-AppLauncher-at-boot) **启动时加载应用菜单作为App引导**
   - [Construct your first app](https://github.com/Lawrence-Link/PixelUI/wiki/Construct-your-first-app) **构建你的第一个App**
   - [Using Animations](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Animations---%E4%BD%BF%E7%94%A8%E5%8A%A8%E7%94%BB) **使用动画**
-  - [Using Widgets]() **使用Widgets**
-  - [Using Non-block blinker]() **使用非阻塞闪烁辅助类**
+  - [Using Widgets](https://github.com/Lawrence-Link/PixelUI/wiki/Using-Widgets-and-Focus-Cursor-%E4%BD%BF%E7%94%A8%E7%BB%84%E4%BB%B6%E4%B8%8E%E7%84%A6%E7%82%B9%E5%85%89%E6%A0%87(Focus)) **使用Widgets**
+  - [Using Non-block blinker](https://github.com/Lawrence-Link/PixelUI/wiki/Using-non%E2%80%90blocking-blinker---%E4%BD%BF%E7%94%A8%E9%9D%9E%E9%98%BB%E5%A1%9E%E9%97%AA%E7%83%81%E8%BE%85%E5%8A%A9%E7%B1%BB) **使用非阻塞闪烁辅助类**
   - [Call Popups]() **弹窗**
   - [Using IconView]() **使用标准图标菜单**
   - [Using ListView]() **使用标准列表菜单**
