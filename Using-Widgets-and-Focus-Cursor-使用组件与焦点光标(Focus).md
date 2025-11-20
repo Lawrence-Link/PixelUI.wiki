@@ -43,7 +43,7 @@ TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h, const ch
 void onLoad() override; | 调用入场动画 | Call to  activate loading animation |
 void onOffload() override; | 析构 无实际用途 | Call when being destructed, not used |
 void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setCallback(std::function<void()> cb) | 设置按下后的回调函数 | Set callback function when being pushed |
+void setCallback(std::function<void()> cb) | 设置按下后的回调函数 | Set callback invoked on focus selection |
 void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
 void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
 void setText(const char* text) | 配置文字内容 | Set the text content |
@@ -108,6 +108,8 @@ Histogram(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t
 ## Analog Clock / 大表盘
 ![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/analog_clock_wiki.png)
 
+> Demo: app_demo_analogclock_numscroll.cpp
+
 ### Constructor Prototype / 构造函数原型
 ```C++
 Clock(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t radius)
@@ -137,13 +139,50 @@ void setSecond(uint8_t second) | 设置秒 (0-60) | Set clock second hand
 NumScroll(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h)
 ```
 
+> Demo: app_demo_analogclock_numscroll.cpp
+
+### Exported Base API / 导出的基础API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void onLoad() override; | 调用入场动画 | Call load animation |
+void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
+void draw() override; | 绘制控件图形 | Draw the widget on display |
+void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
+void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
+uint32_t getTimeout() const override | 返回Timeout时长 | Get the expansion state |
+
+### Exported Data manipulation API / 导出的数据操作API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void setRange(int32_t min_val, int32_t max_val) | 设置数值区间 | Set the value range |
+void setValue(int32_t val) | 设置当前数值 | Set the current value |
+void setFixedIntDigits(uint8_t digits) | 设置固定显示位数 | Set fixed number of integer digits |
+int32_t getValue() | 获取当前选中数值 | Get the currently selected value |
+
 ## Label / 标题
 ![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/Label_Wiki.png)
+
+> Demo: app_demo_textbutton_label.cpp
 
 ### Constructor Prototype / 构造函数原型
 ```C++
 Label::Label(PixelUI& ui, uint16_t x, uint16_t y, const char* content, POS pos, const uint8_t* font = u8g2_font_wqy12_t_gb2312)
 ```
+
+### Exported Base API / 导出的基础API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void onLoad() override; | 调用入场动画 | Call load animation |
+void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
+void draw() override; | 绘制控件图形 | Draw the widget on display |
+void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
+void setLoadPos(POS pos) | 再次配置滑入方向 | Reconfigure the slide in direction of the loading animation |
+
+### Exported Data manipulation API / 导出的数据操作API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void setText(const char* source) | 设置文字内容 | Set the text |
+void setCallback(std::function<void()> cb) | 设置Focus回调 | Set callback invoked on focus selection |
 
 ## Brace / 展示框
 ![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/brace_wiki.png)
@@ -152,3 +191,18 @@ Label::Label(PixelUI& ui, uint16_t x, uint16_t y, const char* content, POS pos, 
 ```C++
 Brace::Brace(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h)
 ```
+
+### Exported Base API / 导出的基础API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void onLoad() override; | 调用入场动画 | Call load animation |
+void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
+void draw() override; | 绘制控件图形 | Draw the widget on display |
+void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
+void setSize(uint16_t x, uint16_t y) | 再次配置大小 | Reconfigure the width and the height |
+
+### Exported Data manipulation API / 导出的数据操作API
+|API|功用|Functionality|
+| :--- | :--- | :--- |
+void setDrawContentFunction(std::function<void()> func) | 设置以Brace为中心的绘图内容 | Set the drawing function for Brace-centered content |
+void setCallback(std::function<void()> cb) | 设置Focus选中回调 | Set callback invoked on focus selection |
