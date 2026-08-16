@@ -8,7 +8,7 @@ PixelUI is the C++ UI framework I wrote for small embedded displays. It uses [U8
 
 > This documentation targets [`v0.3.1-beta`](https://github.com/Lawrence-Link/PixelUI/releases/tag/v0.3.1-beta).
 
-> 中文文档请访问 [https://me0w.org/pixelui/](https://me0w.org/pixelui/)，以获得更好的阅读体验。
+## 中文文档请访问 [https://me0w.org/pixelui/](https://me0w.org/pixelui/)
 >
 > For a better reading experience, view the English documentation at [https://me0w.org/en/pixelui/](https://me0w.org/en/pixelui/).
 
