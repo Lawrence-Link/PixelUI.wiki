@@ -37,6 +37,7 @@ AppLauncher running in the Qt simulator.
 - [Fixed application arena](Fixed-Application-Arena)
 - [Resource limits and config.h](Resource-Limits-and-Configuration)
 - [Callbacks and object lifetime](Callbacks-and-Lifetime)
+- [Numeric ranges, formatting, and editing](Numeric-Values)
 - [Canvas and page scrolling](Canvas-Camera)
 - [Coroutines](Using-Coroutines)
 - [Build and test the simulator](Build-and-Test-the-Simulator)

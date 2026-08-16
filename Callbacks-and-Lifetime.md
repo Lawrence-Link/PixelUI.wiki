@@ -40,6 +40,10 @@ void configure() {
 
 Likewise, do not pass a local character array to a Widget or Popup and then return, queue a reference to a local numeric value, or retain a pointer from `getCurrentApp()` across a pop.
 
+Numeric formatters, editor bindings, and edit sessions add the same kind of boundary. Formatter contexts, suffix strings and percentage ranges; binding value/changed contexts; and an injected `ValueEditSession&` are all non-owning. For queued Popups they must survive both the pending and active phases. Call `clearPopups()` before destroying a shorter-lived owner.
+
+A `ValueCallback` object is owned by its request and moved into the active Popup; it is not copied. Objects referenced by that callback's captures are still non-owning. Moving the callback therefore preserves callback storage semantics but does not extend the lifetime of captured Apps, buffers, or state.
+
 ## Inline capacity
 
 A large lambda may fail to fit in `etl::inplace_function` at compile time. Instead of globally increasing the capacity, it is usually better to capture only `this`, a pointer, or a small ID. See [Resource limits](Resource-Limits-and-Configuration) for the configured size.

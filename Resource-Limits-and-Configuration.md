@@ -13,7 +13,6 @@ PixelUI trades fixed capacity for predictable memory use. "What happens when thi
 | `PIXELUI_APPLICATION_ARENA_MAX_ALIGNMENT` | 64 | Maximum App alignment |
 | `PIXELUI_CALLBACK_STORAGE_SIZE` | 32 B | ETL inline lambda capacity |
 | `PIXELUI_MAX_ICONVIEW_ITEMS` | 11 | IconView items |
-| `PIXELUI_MAX_LISTVIEW_SLOT_NUM` | 30 | ListView fixed table |
 | `PIXELUI_MAX_LISTVIEW_DEPTH` | 6 | Submenu history depth |
 | `PIXELUI_MAX_POPUP_NUM` | 3 | Active plus pending Popups |
 | `PIXELUI_MAX_ONSCREEN_WIDGET_NUM` | 6 | FocusManager root nodes |

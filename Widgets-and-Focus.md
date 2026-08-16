@@ -103,7 +103,7 @@ Widgets are neither copyable nor movable. When a Widget is destroyed or detached
 | `TextButton` | Text button | `setCallback`, `setText`, `setPosition`, `setSize` |
 | `IconButton` | XBM icon button | `setSource`, `setCallback` |
 | `Label` | Text with directional entrance Animation | `setText`, `setLoadPos`, `setCallback` |
-| `NumScroll` | Integer selection | `setRange`, `setValue`, `getValue`, `setFixedIntDigits` |
+| `NumScroll` | Integer selection | `setRange`, `setFormatter`, `setValue`, `getValue` |
 | `Clock` | Analog clock | `setHour`, `setMinute`, `setSecond`, `setRadius` |
 | `Brace` | Border or container | `setDrawContentFunction`, `addChild`, `setCallback` |
 | `Histogram` | Bar history chart | `addData`, window and history statistics |
@@ -138,7 +138,7 @@ The callback type is PixelUI's `VoidCallback`, not `std::function`. Stored `cons
 Histogram and CurveChart do not allocate sample buffers on the heap. The caller provides storage:
 
 ```cpp
-float samples_[76]{};
+StaticChartSeries<76> samples_;
 
 CurveChart chart_{
     ui_,
@@ -150,7 +150,7 @@ CurveChart chart_{
 };
 ```
 
-The number of buffer elements must equal the expanded width. A template `static_assert` verifies this relationship at compile time. The buffer must outlive the Widget; declaring it before the Chart member gives the correct destruction order.
+`StaticChartSeries` owns a fixed-capacity `int32_t` ring buffer and is passed by non-owning reference. Its capacity must equal the expanded width; a template `static_assert` verifies this relationship. The series must outlive the Widget, so declare it before the Chart member. Add samples with `samples_.add(value)`.
 
 | Histogram | CurveChart |
 | --- | --- |

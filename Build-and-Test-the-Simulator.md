@@ -31,7 +31,7 @@ Run the simulator with:
 ctest --test-dir build --output-on-failure
 ```
 
-Current tests cover App arena and ViewManager lifecycle, Chart buffers, inline Animation storage, the Popup pool, PopupValueDigits, FocusManager migration, and the Widget tree.
+Current tests cover the App arena and ViewManager lifecycle, numeric ranges/formatters/edit sessions, Chart buffers, component-owned Animations, Popup FIFO and all three request payloads, PopupProgress, PopupValueDigits, NumScroll, ListView menu/toggle identity, IconView layouts at 128x64 and non-standard display sizes, FocusManager transitions, Canvas camera behavior, rendering schedules, and the Widget tree.
 
 ## AddressSanitizer
 
@@ -60,6 +60,8 @@ ASan is particularly useful for finding Widget, callback, or Animation reference
 git diff --check
 rg -n "std::|#include <(vector|string|memory|functional|map|queue)>" \
   include src examples tests
+rg -n -i '\b(float|double|snprintf|sprintf|sin|cos)\b' include src
+./build/tests/memory_metrics
 ```
 
-The second command is a quick scan. Keep the simulator's Qt/STL boundary separate from PixelUI core findings.
+The source scans should produce no matches; `rg` exits with status 1 when that is the case. Keep the simulator's Qt/STL boundary separate from PixelUI core findings. `memory_metrics` reports host ABI sizes only, so compare results using the same compiler and configuration.

@@ -15,6 +15,7 @@
 - [Application Arena](Fixed-Application-Arena)
 - [Configuration](Resource-Limits-and-Configuration)
 - [Callbacks and Lifetime](Callbacks-and-Lifetime)
+- [Numeric Values](Numeric-Values)
 
 **UI**
 
