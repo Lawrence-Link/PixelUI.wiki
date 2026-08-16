@@ -1,208 +1,157 @@
-# Using Widgets and Widget Focus Cursor / 使用组件与焦点光标(`Focus`)
+# Widgets and Focus / 组件与焦点光标
 
-> Widgets are organised visual content like `text_button`, `analog_clock`, `histogram`, that can be displayed in your app.
+Widget 是 App 内部的可绘制对象，例如文字按钮、数字选择器和曲线图。它和 App 不是同一层：App 由 `ViewManager` 管理，Widget 通常是 App 的成员，生命周期跟着 App。
 
-> 组件是应用内可以显示特定内容的预先整理好的视觉元素集合， 比如`文字按键text_button`, `模拟表盘analog_clock`,  `直方图histogram`等。
+## 一个可操作按钮
 
-## Widget Catalog and Usage 组件目录和使用方法
+```cpp
+class ButtonApp final : public IApplication {
+public:
+    ButtonApp(PixelUI& ui, void*)
+        : ui_(ui), button_(ui, 34, 24, 60, 16, "Select") {}
 
-All widgets are inherited from IWidget. You can integrate them into your applications by themselves(if there's no need for focusing) or alongside with FocusManagers.
+    void onEnter(ExitCallback cb) override {
+        IApplication::onEnter(cb);
+        button_.setCallback([this]() {
+            selected_ = !selected_;
+            ui_.markDirty();
+        });
+        button_.onLoad();
+        ui_.addWidgetToFocusManager(&button_);
+    }
 
-所有小组件都继承自 `IWidget`。你可以将它们单独应用到你的App程序中（如果不需要聚焦）或与 FocusManagers 一起集成（这样可以用焦点光标指向它， 让其捕获焦点或执行更多内容。）
+    void draw() override {
+        button_.draw();
+    }
 
-| Widget Class | Description | 中文描述 |
-| :--- | :--- | :--- |
-| **`NumScroll`** | A numerical value that can be scrolled up/down with animation. | 可通过动画向上/向下滚动的数值组件。 |
-| **`Brace`** | Draws a decorative box around content, often used as a container. Can execute a callback on selection. | 装饰性边框, 通常用作显示内容的容器。选中时可执行回调。 |
-| **`Label`** | Text string display. Supports all direction slide-in animation. | 文本字符串显示。支持各个方向的滑入动画。 |
-| **`Clock`** | Analog clock face with moving hands. | 带有指针的模拟时钟界面。 | `Clock(PixelUI& ui)` |
-| **`IconButton`** | A button component with an XBM icon image | 带有XBM图标的按钮组件 |
-| **`TextButton`** | A button component with text content. | 带有文本内容的按钮组件。 |
-| **`Histogram`** | Displays a bar chart for data visualization. | 显示用于数据可视化的条形图。 |
-| **`CurveChart`** | Displays a line graph for data visualization. | 显示用于数据可视化的曲线图。 |
+    bool handleInput(InputEvent event) override {
+        if (event == InputEvent::BACK) {
+            requestExit();
+            return true;
+        }
+        return false;
+    }
 
-现在 PixelUI 对各种组件Widget的构造函数形式进行了统一来尽可能减少样板代码。一般情况下，组件Widget的构造函数会要求你提供以下内容：
-- 对PixelUI的引用
-- 方形Widget左上角的坐标 或 圆形Widget的圆心坐标
-- Widget外形大小宽(`Width`)高(`Height`)或者半径(`Radius`)
-- Widget其余需要在初始化时得知的参数（比如`Label`的弹出方向）
-
-## TextButton / 文字按键控件
-
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/btn_wiki.png)
-
-### Constructor Prototype / 构造函数原型
-```C++
-TextButton(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h, const char* text = "") 
+private:
+    PixelUI& ui_;
+    TextButton button_;
+    bool selected_ = false;
+};
 ```
 
-### Exported API / 导出API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call to  activate loading animation |
-void onOffload() override; | 析构 无实际用途 | Call when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setCallback(std::function<void()> cb) | 设置按下后的回调函数 | Set callback invoked on focus selection |
-void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
-void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
-void setText(const char* text) | 配置文字内容 | Set the text content |
+FocusManager 属于 `PixelUI`，不再由每个 App 创建。`ui.handleInput()` 会先给 FocusManager 处理 `LEFT` / `RIGHT` / `SELECT`，未被消耗的事件再交给当前 App。
 
-## CurveChart / 折线图
+## 可聚焦状态
 
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/curve_chart_wiki.png)
+`IWidget` 默认 `focusable = false`。`TextButton`、`IconButton`、`Label` 和 `NumScroll` 在自己的实现中已设为可聚焦；`Clock` 是纯显示组件。`Brace`、`Histogram` 或 `CurveChart` 需要参与导航时，请显式设置：
 
-### Constructor Prototype / 构造函数原型
-```C++
-CurveChart(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h, uint16_t size_w_exp, uint16_t size_h_exp, EXPAND_BASE base)
+```cpp
+chart_.setFocusable(true);
+ui_.addWidgetToFocusManager(&chart_);
 ```
 
-> `CurveChart` internally maintains a ring float buffer, whose length is determined by the parameter `size_w_exp` at initialization. It cannot be modified later.
+FocusManager 只会导航同时满足以下条件的节点：可聚焦、可见、已启用，且它的所有祖先也可见并已启用。
 
-> `CurveChart`内部会维护一个float环形缓冲区, Buffer的长度在初始化时由`size_w_exp`确定, 并不可再次被修改.
+## Widget 父子树
 
-### Exported Base API / 导出的基础API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
-void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
-bool isExpanded() | 返回扩张状态 | Get the expansion state |
+Widget 树不分配节点，也不拥有子对象。它只在已存在的 Widget 之间建立侵入式父子链接：
 
-### Exported Data manipulation API / 导出的数据操作API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void addData(float value) | 给CurveChart添加一位数据 | Add a data point to the CurveChart |
-void clearData(); | 清理缓冲区 | Clear the data buffer |
-float getMaxValue() const; | 获取历史最大值 | Get maximum value in the history |
-float getAverageValue() const; | 获取历史平均值 | Get average value in the history |
-float getMinValue() const; | 获取历史最小值 | Get minimum value in the history |
-bool handleEvent(InputEvent event) | 接受输入事件 | To accept the input event |
+```cpp
+class PanelApp final : public IApplication {
+public:
+    PanelApp(PixelUI& ui, void*)
+        : ui_(ui), panel_(ui, 16, 20, 96, 36),
+          left_(ui, 7, 10, 38, 16, "Left"),
+          right_(ui, 51, 10, 38, 16, "Right") {
+        panel_.addChild(left_);
+        panel_.addChild(right_);
+    }
 
-### Description / 备注声明
-`handleInput()` is generally managed by the app’s `FocusManager`. Upon receiving a `SELECT` event, the `CurveChart` expands based on `EXPAND_BASE` to the target size `size_w_exp` and `size_h_exp`; pressing it again (Sending `SELECT`) will collapse it. During this process, the Y-axis automatically scales according to the data, while the X-axis stretches or contracts to show or hide additional data points.
+    void onEnter(ExitCallback cb) override {
+        IApplication::onEnter(cb);
+        panel_.onLoad();
+        left_.onLoad();
+        right_.onLoad();
 
-`handleInput`一般使用App内的`FocusManager`进行管理. 接受到`SELECT`事件后, `CurveChart`会基于`EXPAND_BASE`将自身扩大到目标大小`size_w_exp`与`size_h_exp`, 再次按下会收回. 过程中Y轴会自动根据数据进行缩放, X轴会拉伸以展示 / 隐藏多余数据点.
+        // 只注册根节点，FocusManager 会 DFS 遍历子节点。
+        ui_.addWidgetToFocusManager(&panel_);
+    }
 
-## Histogram / 直方图
+    void draw() override {
+        // 画根节点会递归画出子节点。
+        panel_.draw();
+    }
 
-### Demonstration / 示意图
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/histogram_wiki.png)
-
-> ** Basically the same as `CurveChart`. **
-
-> ** 同 `CurveChart` 基本一致 **
-
-> `Histogram` internally maintains a ring float buffer, whose length is determined by the parameter `size_w_exp` at initialization. It cannot be modified later.
-
-> `Histogram`内部会维护一个float环形缓冲区, Buffer的长度在初始化时由`size_w_exp`确定, 并不可再次被修改.
-
-### Constructor Prototype / 构造函数原型
-```C++
-Histogram(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h, uint16_t size_w_exp, uint16_t size_h_exp, EXPAND_BASE base)
+private:
+    PixelUI& ui_;
+    Brace panel_;
+    TextButton left_;
+    TextButton right_;
+};
 ```
 
-## Analog Clock / 大表盘
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/analog_clock_wiki.png)
+子 Widget 的坐标是相对父 Widget 的局部坐标。父节点移动后，子节点一起移动。默认子节点会被父节点边界裁剪，可通过 `setClipChildren(false)` 关闭。
 
-> Demo: app_demo_analogclock_numscroll.cpp
+Widget 不可拷贝、不可移动。销毁或脱离树时，FocusManager 会收到通知并清理指向它的当前/激活指针。
 
-### Constructor Prototype / 构造函数原型
-```C++
-Clock(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t radius)
+## 内置 Widget 速查
+
+| Widget | 用途 | 主要配置 |
+| --- | --- | --- |
+| `TextButton` | 文字按钮 | `setCallback`, `setText`, `setPosition`, `setSize` |
+| `IconButton` | XBM 图标按钮 | `setSource`, `setCallback` |
+| `Label` | 文本与方向入场动画 | `setText`, `setLoadPos`, `setCallback` |
+| `NumScroll` | 整数选择 | `setRange`, `setValue`, `getValue`, `setFixedIntDigits` |
+| `Clock` | 模拟时钟 | `setHour`, `setMinute`, `setSecond`, `setRadius` |
+| `Brace` | 边框/容器 | `setDrawContentFunction`, `addChild`, `setCallback` |
+| `Histogram` | 柱状历史图 | `addData`, 窗口/历史统计 |
+| `CurveChart` | 曲线历史图 | `addData`, 窗口/历史统计 |
+
+回调类型是 PixelUI 定义的 `VoidCallback`，不是 `std::function`。组件保存的 `const char*` 和 XBM 指针也是非拥有的，不要指向已经离开作用域的数组。
+
+### TextButton 与 Label
+
+| TextButton | Label |
+| --- | --- |
+| ![TextButton geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/btn_wiki.png?raw=true) | ![Label slide-in direction](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/Label_Wiki.png?raw=true) |
+
+*TextButton 用 `(x, y, width, height)` 描述矩形；Label 的 `POS` 决定入场动画从哪个方向进入。*
+
+### NumScroll 与 Clock
+
+| NumScroll | Clock |
+| --- | --- |
+| ![NumScroll geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/NumScroll_wiki.png?raw=true) | ![Analog clock geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/analog_clock_wiki.png?raw=true) |
+
+*NumScroll 的坐标是矩形左上角；Clock 使用圆心 `(x, y)` 和半径。Clock 默认是纯显示 Widget，不参与 Focus 导航。*
+
+### Brace
+
+![Brace geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/brace_wiki.png?raw=true)
+
+*Brace 既可以用 `setDrawContentFunction()` 画自定义内容，也可以作为 Widget 树的父容器。图中的坐标和尺寸对应它自身的局部边界。*
+
+## Chart 的固定缓冲区
+
+Histogram 和 CurveChart 不会自己在堆上分配样本 buffer，调用者提供存储：
+
+```cpp
+float samples_[76]{};
+
+CurveChart chart_{
+    ui_,
+    69, 45, 56, 18,
+    samples_,
+    ChartExpandSize<76, 63>{},
+    EXPAND_BASE::BOTTOM_RIGHT,
+    "Curve"
+};
 ```
 
-### Exported Base API / 导出的基础API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setPosition(uint16_t x, uint16_t y) | 再次设置位置 | Reconfigure the position |
-void setRadius(uint16_t w, uint16_t h) | 再次设置半径 | Reconfigure the width and the height |
- 
-### Exported Data manipulation API / 导出的数据操作API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void setHour(uint8_t hour) | 设置小时 (0-12) | Set clock hour hand
-void setMinute(uint8_t minute) | 设置分钟 (0-60) | Set clock minute hand
-void setSecond(uint8_t second) | 设置秒 (0-60) | Set clock second hand
+buffer 元素数必须等于 expanded width，这个关系由模板 `static_assert` 在编译时检查。buffer 必须比 Widget 活得更久；把它声明在 Chart 成员之前，可以保证析构顺序正确。
 
-## NumScroll / 选数框
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/NumScroll_wiki.png)
+| Histogram | CurveChart |
+| --- | --- |
+| ![Histogram expansion geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/histogram_wiki.png?raw=true) | ![CurveChart expansion geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/curve_chart_wiki.png?raw=true) |
 
-### Constructor Prototype / 构造函数原型
-```C++
-NumScroll(PixelUI& ui, uint16_t x, uint16_t y, uint16_t w, uint16_t h)
-```
-
-> Demo: app_demo_analogclock_numscroll.cpp
-
-### Exported Base API / 导出的基础API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
-void setSize(uint16_t w, uint16_t h) | 再次配置宽高 | Reconfigure the width and the height |
-uint32_t getTimeout() const override | 返回Timeout时长 | Get the expansion state |
-
-### Exported Data manipulation API / 导出的数据操作API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void setRange(int32_t min_val, int32_t max_val) | 设置数值区间 | Set the value range |
-void setValue(int32_t val) | 设置当前数值 | Set the current value |
-void setFixedIntDigits(uint8_t digits) | 设置固定显示位数 | Set fixed number of integer digits |
-int32_t getValue() | 获取当前选中数值 | Get the currently selected value |
-
-## Label / 标题
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/Label_Wiki.png)
-
-> Demo: app_demo_textbutton_label.cpp
-
-### Constructor Prototype / 构造函数原型
-```C++
-Label::Label(PixelUI& ui, uint16_t x, uint16_t y, const char* content, POS pos, const uint8_t* font = u8g2_font_wqy12_t_gb2312)
-```
-
-### Exported Base API / 导出的基础API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
-void setLoadPos(POS pos) | 再次配置滑入方向 | Reconfigure the slide in direction of the loading animation |
-
-### Exported Data manipulation API / 导出的数据操作API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void setText(const char* source) | 设置文字内容 | Set the text |
-void setCallback(std::function<void()> cb) | 设置Focus回调 | Set callback invoked on focus selection |
-
-## Brace / 展示框
-![Demonstration](https://github.com/Lawrence-Link/PixelUI/blob/main/doc/img/brace_wiki.png)
-
-### Constructor Prototype / 构造函数原型
-```C++
-Brace::Brace(PixelUI& ui, uint16_t pos_x, uint16_t pos_y, uint16_t size_w, uint16_t size_h)
-```
-
-### Exported Base API / 导出的基础API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void onLoad() override; | 调用入场动画 | Call load animation |
-void onOffload() override; | 析构 无实际用途 | Called when being destructed, not used |
-void draw() override; | 绘制控件图形 | Draw the widget on display |
-void setPosition(uint16_t x, uint16_t y) | 再次配置位置 | Reconfigure the position |
-void setSize(uint16_t x, uint16_t y) | 再次配置大小 | Reconfigure the width and the height |
-
-### Exported Data manipulation API / 导出的数据操作API
-|API|功用|Functionality|
-| :--- | :--- | :--- |
-void setDrawContentFunction(std::function<void()> func) | 设置以Brace为中心的绘图内容 | Set the drawing function for Brace-centered content |
-void setCallback(std::function<void()> cb) | 设置Focus选中回调 | Set callback invoked on focus selection |
+*两种 Chart 共用相同的展开几何概念：`EXPAND_BASE` 决定哪个角保持不动，`ChartExpandSize<W, H>` 决定展开后的宽高。Histogram 画柱，CurveChart 画连续折线。*

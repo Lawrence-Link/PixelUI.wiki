@@ -1,128 +1,183 @@
-# PixelUI Implementation and Setup
-**PixelUI 的移植**
+# Quick Start / 快速移植
 
-> PixelUI relies on the full buffer mode U8G2 library as its foundational graphics driver, and Embedded Template Library for container. This means that a successful port and integration of U8G2 must be completed prior to setting up PixelUI. Please refer to the official U8G2 documentation, specifically the [u8g2setupcpp · olikraus/u8g2 Wiki](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp) page, for detailed instructions on U8G2 porting, or scroll through internet :)
+先把 PixelUI 的显示、时间、输入和刷新链路跑通。
+Tickless 模式当前处于 Experimental 阶段，并未经测试。
 
-> PixelUI 依赖于 U8G2 库的全缓冲模式作为其基础图形驱动程序, 以及ETL作为低开销容器库。这意味着在设置 PixelUI 之前，你必须先完成 U8G2 与 ETL 的移植。请参考 U8G2 官方文档，特别是 [u8g2setupcpp · olikraus/u8g2 Wiki](https://github.com/olikraus/u8g2/wiki/u8g2setupcpp) 页面，获取关于 U8G2 移植的详细说明，或者在网上搜索相关内容 :)
+## 1. 准备依赖
 
-## 1. U8G2 and ETL Integration 配置U8G2和ETL
-To ensure the library can compile and function correctly, you must configure your build environment to locate the necessary header files.
+PixelUI 依赖 U8g2 和 ETL，主仓库通过 submodule 引入它们：
 
-为确保库能够正确联合U8G2与ETL以编译和运行，你需要配置构建环境以定位所需的头文件。
-
-Include Paths: Ensure that the following directories are added to your build system's include paths (include_directory):
-
-包含路径： 请确保将以下目录添加到您的构建系统的包含路径（include_directory）中：
-- u8g2lib/csrc (For U8G2 C source files)
-- u8g2lib/cppsrc (For U8G2 C++ source files)
-- etl (For the Embedded Template Library, which PixelUI uses)
-
-## 2. PixelUI Instance Creation 创建U8G2的实例
-After successfully setting up and creating an instance of the U8G2 driver, you can proceed to create the PixelUI instance.
-成功设置并创建 U8G2 驱动程序的实例， 随后创建 PixelUI 实例。
-
-**1. Create U8G2 Instance.**
-
-**创建 U8G2 实例**
-
-```C++
-// Replace the constructor with the one appropriate for your display and interface.
-// 用U8G2派生的驱动创建U8G2派生类的实例
-U8G2_SH1106_128X64_NONAME_F_4W_HW_SPI u8g2(U8G2_R0, /* cs=*/ 10, /* dc=*/ 9, /* reset=*/ 8);
-
-// --------------------------------------------------------------------------------
-// or customize your own init function, use full buffer mode:
-// 或者自定义你自己的初始化函数
-U8G2 u8g2;
-
-void initU8G2(u8g2_t* u8g2) {
-u8g2_Setup_sh1106_128x64_noname_f(u8g2, 
-                                       U8G2_R0,
-                                       u8g2_esp32_spi_byte_cb,
-                                       u8g2_esp32_gpio_and_delay_cb);
-
-// Initialize display
-// 初始化屏幕
-u8g2_InitDisplay(u8g2);
-
-// Turn on display power
-// 启动屏幕电源
-u8g2_SetPowerSave(u8g2, 0);
-
-// Clear buffer then send
-// 清除屏幕
-u8g2_ClearBuffer(u8g2);
-u8g2_SendBuffer(u8g2);
-}
-
-initU8G2(u8g2.getU8g2());
+```bash
+git clone --branch v0.3.1-beta --recursive https://github.com/Lawrence-Link/PixelUI.git
+cd PixelUI
+git submodule update --init --recursive
 ```
 
-**2. Create PixelUI Instance, passing the initialized U8G2 object as a parameter to its constructor.**
+工程使用 C++20。PixelUI 核心关闭 exceptions/RTTI，并定义 `ETL_NO_STL`。移植到自己的构建系统时，需要保持这些编译条件一致。
 
-**创建 PixelUI 的实例，将`U8G2`作为构造函数的参数传入.**
+请首先配置好 U8G2 与 ETL ( 确保编译环境可以链接到 ETL Library )
 
-``` C++
+## 2. 测试 U8g2 单独工作
+
+PixelUI 使用 U8g2 的全屏 framebuffer。接入 PixelUI 前，先确认底层显示正常：
+
+```cpp
+u8g2.clearBuffer();
+u8g2.setFont(u8g2_font_6x10_tf);
+u8g2.drawStr(0, 12, "U8g2 works");
+u8g2.sendBuffer();
+```
+
+## 3. 创建 PixelUI
+
+```cpp
+#include "PixelUI.h"
+
+U8G2 u8g2;
 PixelUI ui(u8g2);
 ```
 
-** 3. Rendering Loop and Input Handling **
+`U8G2` 理应比 `PixelUI` 活得更久。这在嵌入式系统里一般不是问题。`PixelUI` 内联了 App arena 和各个 manager，不是一个小句柄。建议放在全局/静态存储区，不要放进小容量 RTOS 任务栈。
 
-**循环调用渲染以及轮询以提供输入事件**
+`begin()` 在当前版本是保留的空初始化点；它不会替你初始化 U8g2 或启动 App。
 
-The core display functionality is driven by the `renderer()` method, which displays current frame.
+## 4. 先理解 PixelUI 怎样运行
 
-屏幕的绘制由`renderer()`执行，它会刷屏幕的当前帧.
+PixelUI 是一个由宿主驱动的 UI 库，它不会自己创建线程、定时器或无限循环。这样才能同时适应裸机、RTOS 和桌面模拟器，但也意味着平台需要主动把三类事情交给它：
 
-- Calling `renderer()`: You should repeatedly call the ui.renderer() method within your main application loop or a dedicated UI task/thread.
+1. **时间经过了多久**：动画、Popup 超时、Coroutine 延时和页面 fade 都要依靠内部精准的时间戳。时间戳通过心跳 (ticking, 也就是heartbeat) 在内部进行不断累加。
+2. **用户做了什么**：各种按键或编码器事件通过 `handleInput()` 路由进入 Focus、Popup 和当前 App。
+3. **画面是否需要更新**：状态改变后用 `markDirty()` 请求新帧，最后由 `renderer()` 在 U8g2 framebuffer 中绘制并发送。
 
-调用`renderer()`: 你应在主循环或专用的 UI 任务/线程中重复调用 ui.renderer() 方法。
+### 为什么需要 heartbeat
 
-User interaction is processed by routing input events to the UI system.
+PixelUI 不能假设每个平台都有相同的时钟 API。宿主需要把真实经过的毫秒数交给 `heartbeat(elapsedMs)`，或在定时 ISR 中交给 `tickFromISR(elapsedMs)`。它们只输入时间；`renderer()` 会推进到期状态，并只在需要时提交 framebuffer。完整语义见[事件驱动渲染](Event-Driven-Rendering---事件驱动渲染与任务模型)。
 
-用户与UI界面的交互是通过将输入事件路由到 UI 系统当前激活的目标来处理的。
+## 5. 接入主循环
 
-- `handleInput(InputEvent)`: The ui.handleInput(InputEvent) method should be called when an input event is detected. This function processes the event and automatically routes it to the currently active content (e.g., the focused menu item or dialog).
+```cpp
+#include "PixelUI.h"
+#include "core/app/MyApp.h"
 
-- `handleInput(InputEvent)`： 当要输入事件时，应调用 ui.handleInput(InputEvent) 方法。该函数会处理此事件，并将其自动路由（或分派）到当前处于活动状态的内容（例如，获取焦点的菜单项或对话框）。
+U8G2 display;
+PixelUI ui(display);
 
-- Placement of handleInput: This method should be located within your UI task or main loop, where input devices (buttons, encoders, etc.) are actively monitored and polled.
+constexpr uint32_t UI_TIMER_INTERVAL_MS = 1U;
 
-- handleInput放置位置： 此方法应位于 UI 任务或主循环中，即输入设备（按钮、编码器等）被主动监测和轮询的地方。
+/*
+ * STM32 HAL 定时器中断回调。
+ *
+ * 假设 TIM2 配置为每 1 ms 产生一次更新中断。
+ */
+extern "C" void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim)
+{
+    if (htim->Instance == TIM2) {
+        /*
+         * 只提供时间
+         *
+         * 不要在 ISR 中调用：
+         *   ui.process()
+         *   ui.renderer()
+         *   ui.handleInput()
+         *   Widget/Popup/Animation API
+         */
+        ui.tickFromISR(UI_TIMER_INTERVAL_MS);
+    }
+}
 
-``` C++
-void ui_task() {
-    while (1) {
-        // Handle input first
-        InputEvent event = read_input_event(); // Function to get the latest input
-        if (event_is_valid(event)) {
-            ui.handleInput(event);
+int main()
+{
+    HAL_Init();
+    SystemClock_Config();
+
+    MX_GPIO_Init();
+    MX_SPI1_Init();       // 或 MX_I2C1_Init()
+    MX_TIM2_Init();       // 配置成每 1 ms 产生更新中断
+
+    display.begin();      // 先初始化屏幕
+    display.setPowerSave(0);
+
+    ui.begin();
+
+    ViewManager& views = *ui.getViewManagerPtr();
+
+    HAL_TIM_Base_Start_IT(&htim2); // 必须在 PixelUI、显示和 App 初始化完成后，才允许定时器中断开始调用 tickFromISR()。
+
+    const ViewManager::LaunchResult result = AppLauncher::launch(ui, views); // 启动 AppLauncher 页面
+
+    if (result != ViewManager::LaunchResult::Ok) {
+        Error_Handler();
+    }
+
+    while (true) {
+
+        InputEvent event;
+        while (readInputEvent(event)) {
+            ui.handleInput(event); // 消费输入事件
         }
-        // render context
-        ui.renderer();
-        delay(10); // Introduce a delay for frame rate control
+
+        ui.renderer(); // 调用渲染
     }
 }
 ```
 
-**4. Heartbeat and Timekeeping**
-**PixelUI uses an internally maintained timestamp to calculate animations, timeouts, and other time-dependent events. You must periodically provide a "heartbeat" to keep this internal clock accurate.**
+### 最简单的轮询接入
 
-**心跳与时间保持**
-**PixelUI 使用内部维护的时间戳来计算动画、超时和其他依赖于时间的事件。你必须定期提供`Heartbeat(ms)`的调用来保持这个内部时钟的准确性。**
+在裸机或简单单线程系统中，可以在同一个循环中派发输入、尝试绘制，并用类似 `millis()` 的 API 读取系统时间戳。
 
-- Heartbeat(ms) Method: Call the ui.Heartbeat(ms) method regularly. The ms argument is the time interval (in milliseconds) since the last call.
-Heartbeat(ms) 方法： 定期调用 ui.Heartbeat(ms) 方法。参数 ms 是自上次调用以来所经过的时间间隔（以毫秒为单位）。
+```cpp
+uint32_t previous = platform_millis();
+for (;;) {
+    const uint32_t now = platform_millis();
+    ui.heartbeat(now - previous); // 经过了多少毫秒
+    previous = now;
 
-- Recommended Implementation: It is highly recommended to place the Heartbeat call within a timer interrupt service routine (ISR) for consistent timing.
-- 建议将 Heartbeat 调用放在定时器中断服务程序 (ISR) 中，实现不间断的计时。
+    InputEvent event; // 输入队列
+    while (read_input_event(event)) ui.handleInput(event);
 
-- Suggested Interval: A call interval of **5ms** is a great choice. This sets the time granularity for all UI-related events to $5$ milliseconds.
-- **5ms** 的调用间隔是非常好的选择，在这种情况下所有与 UI 相关的事件的时间粒度为 5毫秒。
-
-```C++
-// Example within a Timer ISR 
-void HAL_TIM_PeriodElapsedCallback() {
-    ui.Heartbeat(5); // Provide a 5ms heartbeat interval
+    ui.renderer();
+    platform_delay_ms(5);
 }
 ```
+
+`now - previous` 必须是真实经过的时间。即使目标是 60 FPS，也不要固定传 `16`；某次循环实际间隔 35 ms，就传 35 ms。
+
+`renderer()` 会先调用 `process()`，再判断是否需要提交一帧。
+
+## 6. RTOS 和定时器 ISR
+
+在 RTOS / 硬件定时器ISR 中，定时器 ISR 和 UI 逻辑往往不在同一上下文。这时使用 `tickFromISR()` 代替普通 `heartbeat()`：它只原子累加时间并可选唤醒 UI task。Widget、App、Popup、动画和导航 API 仍全部留在同一个 UI task：
+
+```cpp
+void timer_isr(uint32_t elapsedMs) {
+    ui.tickFromISR(elapsedMs);
+}
+
+void ui_task() {
+    for (;;) {
+        wait_for_ui_notification();
+        dispatch_input_and_data_events();
+        const uint32_t nextDelay = ui.handler(16U);
+        program_next_ui_timer(nextDelay);
+    }
+}
+```
+
+`setTaskNotifyFromISR()` 可安装平台的 ISR-safe 唤醒函数。不要混用 `tickFromISR()` 和 `heartbeat()` 注入同一段时间，也不要从 ISR 直接调 `handleInput()` 或 `renderer()`。
+
+这里 `handler(16U)` 的 `16U` 是期望的帧周期，不是已经过去的时间。
+
+Tickless 的 deadline 和外部事件唤醒规则见[事件驱动渲染](Event-Driven-Rendering---事件驱动渲染与任务模型)。
+
+## 7. 刷新与唤醒
+
+### 什么时候刷新？
+![关于刷新](images/about_refresh.png)
+
+- `setRefreshCallback()`：一帧送入 U8g2 buffer 后通知宿主。
+- `setRenderRequestCallback()`：clean 变 dirty 时合并唤醒 UI task；不能在回调中同步重入 `renderer()`。
+- `markDirty()`：业务数据改变后请求下一帧。
+
+## 8. 下一步
+
+没有启动 App 时空屏是正常的。接下来可以[启动 AppLauncher](Load-AppLauncher-at-boot---加载应用菜单作为App引导)，或[构建第一个 App](Construct-your-first-app---构建你的第一个App)。更完整的调度说明见[事件驱动渲染](Event-Driven-Rendering---事件驱动渲染与任务模型)。
