@@ -1,50 +1,50 @@
-# PixelUI Wiki / PixelUI 文档
+# PixelUI Documentation
 
 ![PixelUI logo](images/About.png)
 
-PixelUI 是我为小屏嵌入式项目编写的 C++ UI 框架，底层使用 [U8g2](https://github.com/olikraus/u8g2) 绘图，并用 [ETL](https://www.etlcpp.com/) 提供固定容量容器和回调。它最初是为我自己的硬件项目写的，所以文档会尽量说清楚实际怎么用，也会保留当前实现的限制。
+PixelUI is the C++ UI framework I wrote for small embedded displays. It uses [U8g2](https://github.com/olikraus/u8g2) for drawing and [ETL](https://www.etlcpp.com/) for fixed-capacity containers and callbacks. It started as part of my own hardware projects, so this documentation focuses on how the framework is actually used and keeps the current implementation limits visible.
 
-> 本 Wiki 以 [`v0.3.1-beta`](https://github.com/Lawrence-Link/PixelUI/releases/tag/v0.3.1-beta) 为基线。
+> This documentation targets [`v0.3.1-beta`](https://github.com/Lawrence-Link/PixelUI/releases/tag/v0.3.1-beta).
 
 ![AppLauncher running in the simulator](images/demo-applauncher.gif)
 
-AppLauncher 在 Qt 模拟器中的运行效果。
+AppLauncher running in the Qt simulator.
 
-## 从哪里开始 / Start here
+## Start here
 
-1. [快速移植](Quick-Start-Guide-‐-快速移植)：初始化 U8g2 和 PixelUI，接好时间、输入和刷新。
-2. [启动 AppLauncher](Load-AppLauncher-at-boot---加载应用菜单作为App引导)：显示第一个页面。
-3. [构建第一个 App](Construct-your-first-app---构建你的第一个App)：了解生命周期、注册和退出。
-4. [使用 Widget 与 Focus](Using-Widgets-and-Focus-Cursor-使用组件与焦点光标%28Focus%29)：组件、父子树和按键导航。
-5. [使用动画](Using-Animations---使用动画) / [弹窗](Call-Popups---弹窗) / [BlinkState](Using-non‐blocking-BlinkState---使用非阻塞闪烁辅助类)。
+1. [Quick start](Quick-Start): connect U8g2 and PixelUI to time, input, and rendering.
+2. [Launch AppLauncher](Launch-AppLauncher-at-Boot): display the first screen.
+3. [Build your first App](Build-Your-First-App): learn about lifecycle, registration, and exit handling.
+4. [Use Widgets and Focus](Widgets-and-Focus): components, parent-child trees, and key navigation.
+5. Add [animations](Using-Animations), [popups](Popups), or [BlinkState](BlinkState).
 
-## 常用界面 / Ready-made views
+## Ready-made views
 
-- [IconView 与 ListView](Using-IconView-and-ListView---使用图标与列表菜单)
-- `AppLauncher`：基于 [IconView](Using-IconView-and-ListView---使用图标与列表菜单) 的应用入口。
+- [IconView and ListView](IconView-and-ListView)
+- `AppLauncher`: an application entry point built on [IconView](IconView-and-ListView).
 
-## 理解内部结构 / Architecture
+## Understand the architecture
 
-- [PixelUI 架构概览](PixelUI-Architecture---架构概览)
-- [事件驱动渲染与任务模型](Event-Driven-Rendering---事件驱动渲染与任务模型)
-- [App 生命周期与 ViewManager](Application-Lifecycle-and-ViewManager---应用生命周期与页面栈)
-- [固定 App 内存区](Fixed-Application-Arena---固定应用内存区)
-- [资源上限与 config.h](Resource-Limits-and-Configuration---资源上限与配置)
-- [回调与对象生命周期](Callbacks-and-Lifetime---回调与生命周期)
-- [Canvas 与页面滚动](Canvas-Camera-and-Chart-Buffers---画布滚动与图表缓冲区)
-- [Coroutine](Using-Coroutines---使用协程)
-- [构建与测试模拟器](Build-and-Test-the-Simulator---构建与测试模拟器)
-- [已知限制](Known-Limitations---已知限制)
+- [PixelUI architecture overview](Architecture)
+- [Event-driven rendering and task model](Event-Driven-Rendering)
+- [App lifecycle and ViewManager](Application-Lifecycle-and-ViewManager)
+- [Fixed application arena](Fixed-Application-Arena)
+- [Resource limits and config.h](Resource-Limits-and-Configuration)
+- [Callbacks and object lifetime](Callbacks-and-Lifetime)
+- [Canvas and page scrolling](Canvas-Camera)
+- [Coroutines](Using-Coroutines)
+- [Build and test the simulator](Build-and-Test-the-Simulator)
+- [Known limitations](Known-Limitations)
 
-## 项目大致结构 / Repository map
+## Repository map
 
 ```text
-include/       对外头文件，使用 API 时以这里为准
-src/           PixelUI 和各模块的实现
-examples/      App、Widget、ListView 和动画示例
-simulator/     Qt6 桌面模拟器
-tests/         容量、生命周期和回归测试
-third_party/   U8g2 和 ETL 子模块
+include/       Public headers; treat these as the API reference
+src/           PixelUI and module implementations
+examples/      App, Widget, ListView, and animation examples
+simulator/     Qt6 desktop simulator
+tests/         Capacity, lifecycle, and regression tests
+third_party/   U8g2 and ETL submodules
 ```
 
-Wiki 面向“怎么用”；如果 Wiki 和 `v0.3.1-beta` 不一致，请先以该 tag 的代码为准，也欢迎提 issue / PR 告诉我。
+The documentation explains how to use the framework. If it differs from the `v0.3.1-beta` source, follow the tagged source first, and please open an issue or PR to let me know.

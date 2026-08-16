@@ -1,1 +1,1 @@
-[Home](Home) · [Quick Start](Quick-Start-Guide-‐-快速移植) · [First App](Construct-your-first-app---构建你的第一个App) · [Architecture](PixelUI-Architecture---架构概览) · [v0.3.1-beta source](https://github.com/Lawrence-Link/PixelUI/tree/v0.3.1-beta)
+[Home](Home) · [Quick Start](Quick-Start) · [First App](Build-Your-First-App) · [Architecture](Architecture) · [v0.3.1-beta source](https://github.com/Lawrence-Link/PixelUI/tree/v0.3.1-beta)
