@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # BlinkState
 
 `BlinkState` represents two discrete states: visible and hidden. The application only needs to query `isVisible()` while drawing.

@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Application Lifecycle and ViewManager
 
 `ViewManager` manages a LIFO App stack. Opening a new App does not destroy the App below it; the lower App is paused instead.

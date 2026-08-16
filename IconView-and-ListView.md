@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # IconView and ListView
 
 `IconView` and `ListView` are complete `IApplication` implementations, not Widgets placed inside another App.

@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Event-driven Rendering
 
 PixelUI separates time input, state updates, and framebuffer submission. With the exception of one narrow ISR entry point, all UI operations belong to the same UI task.

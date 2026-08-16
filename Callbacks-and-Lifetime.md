@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Callbacks and Lifetime
 
 Most PixelUI callbacks use ETL inline storage:

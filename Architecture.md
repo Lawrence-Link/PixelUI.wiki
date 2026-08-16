@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # PixelUI Architecture
 
 This page does not list every member of every class. It provides the most important mental model for the framework.

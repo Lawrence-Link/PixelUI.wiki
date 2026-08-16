@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Fixed Application Arena
 
 PixelUI does not create Apps with `new/delete`. The `ApplicationStack` inside `ViewManager` reserves a fixed byte arena, and all live Apps are constructed in place following stack order.

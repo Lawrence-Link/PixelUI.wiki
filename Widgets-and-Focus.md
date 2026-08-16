@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Widgets and Focus
 
 A Widget is a drawable object inside an App, such as a text button, number selector, or line chart. Apps and Widgets belong to different layers: `ViewManager` manages Apps, while Widgets are usually App members and share their App's lifetime.

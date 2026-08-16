@@ -1,6 +1,8 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Using Coroutines
 
-PixelUI's `Coroutine` is a cooperative state machine built from a fixed context and macros. It is not a C++20 language coroutine. It is useful for short flows such as "start an Animation, wait, then continue."
+PixelUI's `Coroutine` is a cooperative state machine built from a fixed context and macros. It is not a C++20 language coroutine. It is useful for short flows such as "start a series of animations one by one; or async wait, then continue."
 
 ```cpp
 Coroutine intro_{[this](CoroutineContext& ctx) {

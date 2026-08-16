@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Canvas Camera
 
 `Canvas` is a camera-aware facade over U8g2. Apps draw in content coordinates, and the camera converts them to screen coordinates before calling U8g2.

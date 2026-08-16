@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Using Animations
 
 A common PixelUI animation changes an `int32_t` from A to B over a duration. Easing uses fixed-point calculations, and animation objects live directly in the fixed-capacity `AnimationManager`.

@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Launch AppLauncher at Boot
 
 `AppLauncher` is PixelUI's built-in application entry point. It is a regular App that derives from `IconView`, reads registered Apps from `AppManager`, and calls `ViewManager::launch()` after the user selects an icon.

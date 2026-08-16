@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Resource Limits and Configuration
 
 PixelUI trades fixed capacity for predictable memory use. "What happens when this is full?" is part of the API contract.

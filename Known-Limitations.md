@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Known Limitations
 
 This page records the actual boundaries of `v0.3.1-beta`; it is not a roadmap promise.

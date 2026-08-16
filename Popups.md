@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Popups
 
 Popups display short messages, progress, or a fixed-width integer input. In normal use, call `PixelUI::showPopup...()` directly instead of constructing Popup objects yourself.

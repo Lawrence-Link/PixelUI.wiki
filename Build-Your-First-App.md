@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Build Your First App
 
 A PixelUI App derives from `IApplication`. `ViewManager` constructs, switches, and destroys Apps. The App draws its page, handles input not consumed by Widgets, and registers its Widgets and callbacks in lifecycle methods.

@@ -1,3 +1,5 @@
+<!-- Generated from wiki-origin/docs/pixelui. Do not edit this Wiki page directly. -->
+
 # Quick Start
 
 First connect PixelUI's display, time, input, and rendering paths. Tickless mode is currently experimental and has not been tested.
@@ -171,7 +173,7 @@ See [Event-driven rendering](Event-Driven-Rendering) for tickless deadlines and 
 
 ### When does the display refresh?
 
-![Refresh behavior](images/about_refresh.png)
+![Refresh behavior](images/about_refresh_en.png)
 
 - `setRefreshCallback()` notifies the host after a frame has been sent to the U8g2 buffer.
 - `setRenderRequestCallback()` coalesces a wakeup when clean becomes dirty; the callback must not synchronously re-enter `renderer()`.
