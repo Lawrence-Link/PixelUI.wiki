@@ -41,7 +41,6 @@ AppLauncher running in the Qt simulator.
 - [Canvas and page scrolling](Canvas-Camera)
 - [Coroutines](Using-Coroutines)
 - [Build and test the simulator](Build-and-Test-the-Simulator)
-- [Known limitations](Known-Limitations)
 
 ## Repository map
 

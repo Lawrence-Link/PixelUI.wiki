@@ -30,4 +30,3 @@
 **Development**
 
 - [Build and Test](Build-and-Test-the-Simulator)
-- [Known Limitations](Known-Limitations)

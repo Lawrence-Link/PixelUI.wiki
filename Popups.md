@@ -58,7 +58,7 @@ int32_t setpoint = 25;
 
 if (!ui.showPopupValueDigits(
         setpoint,
-        3,          // 1..PIXELUI_MAX_INT_FIXED_WIDTH
+        3,          // 1 - PIXELUI_MAX_INT_FIXED_WIDTH
         "Target",
         100,
         56,
