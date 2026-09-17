@@ -100,16 +100,22 @@ Widgets are neither copyable nor movable. When a Widget is destroyed or detached
 
 | Widget | Purpose | Main configuration |
 | --- | --- | --- |
-| `TextButton` | Text button | `setCallback`, `setText`, `setPosition`, `setSize` |
+| `TextButton` | Text button | `setCallback`, `setText`, font and text offsets |
 | `IconButton` | XBM icon button | `setSource`, `setCallback` |
 | `Label` | Text with directional entrance Animation | `setText`, `setLoadPos`, `setCallback` |
 | `NumScroll` | Integer selection | `setRange`, `setFormatter`, `setValue`, `getValue` |
 | `Clock` | Analog clock | `setHour`, `setMinute`, `setSecond`, `setRadius` |
 | `Brace` | Border or container | `setDrawContentFunction`, `addChild`, `setCallback` |
-| `Histogram` | Bar history chart | `addData`, window and history statistics |
-| `CurveChart` | Line history chart | `addData`, window and history statistics |
+| `ProgressBar` | Percentage progress bar | `setPercent`, `setPercentImmediate`, `getPercent` |
+| `Histogram` | Bar history chart | `StaticChartSeries::add`, window and history statistics |
+| `CurveChart` | Line history chart | `StaticChartSeries::add`, window and history statistics |
+| `BitmapWidget` | Bitmap display | Configure the bitmap and display area |
 
 The callback type is PixelUI's `VoidCallback`, not `std::function`. Stored `const char*` strings and XBM pointers are also non-owning; do not point them at arrays that have left scope.
+
+Widgets that support `LoadTransition` play their entrance Animation by default. To start directly in the final state, call `widget.onLoad(LoadTransition::Immediate)`. Older names such as `TextButton::onLoadNoAnim()` and `Label::onLoadImmediately()` remain as compatibility interfaces, but new code should prefer `LoadTransition`. Not every Widget provides this overload; `ProgressBar`, for example, selects Animation behavior through its `useAnimation` constructor argument.
+
+`NumScroll::setValueImmediate()` displays a new value synchronously while retaining the fixed-capacity and UI-task constraints.
 
 ### TextButton and Label
 
@@ -118,6 +124,36 @@ The callback type is PixelUI's `VoidCallback`, not `std::function`. Stored `cons
 | ![TextButton geometry](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/btn_wiki.png?raw=true) | ![Label slide-in direction](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/Label_Wiki.png?raw=true) |
 
 *TextButton uses `(x, y, width, height)` for its rectangle. Label's `POS` selects the direction of its entrance Animation.*
+
+`TextButton` can receive a custom font in its constructor, followed by signed `textOffsetX` and `textOffsetY` values. When using the default font, pass the two offsets directly after the text argument:
+
+```cpp
+TextButton compactButton{
+    ui_, 34, 24, 60, 16,
+    "Select", u8g2_font_5x7_mf,
+    0, -1
+};
+
+TextButton defaultFontButton{ui_, 34, 44, 60, 16, "Back", 0, -1};
+```
+
+The offsets slightly adjust the final text position. `setText(text, offsetX, offsetY)` replaces the text and offsets together.
+
+### ProgressBar
+
+The built-in `ProgressBar` is a non-focusable, display-only Widget. Its percentage is always clamped to `0..100`:
+
+```cpp
+ProgressBar animated_{ui_, 14, 22, 100, 8, 25};
+ProgressBar immediate_{ui_, 14, 38, 100, 8, 25, false};
+
+void updateProgress(int32_t percent) {
+    animated_.setPercent(percent);
+    immediate_.setPercentImmediate(percent);
+}
+```
+
+The `useAnimation` constructor argument defaults to `true`. In that mode, `onLoad()` animates from zero to the current target and `setPercent()` animates from the displayed value to the new value. Passing `false` makes both operations immediate. Regardless of that setting, `setPercentImmediate()` cancels this progress bar's own Animation and displays the new value immediately. If the Animation pool is full, the Widget displays the target value directly instead of remaining at an intermediate value.
 
 ### NumScroll and Clock
 
