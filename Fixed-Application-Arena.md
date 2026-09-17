@@ -2,11 +2,11 @@
 
 # Fixed Application Arena
 
-PixelUI does not create Apps with `new/delete`. The `ApplicationStack` inside `ViewManager` reserves a fixed byte arena, and all live Apps are constructed in place following stack order.
+The `ApplicationStack` inside `ViewManager` reserves a fixed byte arena. All live Apps are constructed in place following stack order, with no per-App heap allocation.
 
 ![ApplicationStack arena layout](images/application-arena.png)
 
-*App A and App B use only their actual object sizes. Alignment requirements determine the padding between them. Object bytes and metadata are separate: metadata records rollback positions and concrete destructors, so object boundaries do not need to be recovered from arena bytes.*
+*App A and App B use their actual object sizes. Alignment requirements determine the padding between them. Object bytes and metadata are separate: metadata records rollback positions and concrete destructors.*
 
 Arena bytes, maximum alignment, and page depth are fixed configuration values listed in [Resource limits](Resource-Limits-and-Configuration).
 
@@ -25,11 +25,11 @@ Each push aligns the current offset to `alignof(T)`, verifies that padding plus 
 ## Why a LIFO arena
 
 - Capacity and failure are predictable.
-- App objects do not fragment a heap.
-- Small Apps consume only their own size instead of reserving a maximum-size slot.
+- App storage avoids heap fragmentation.
+- Small Apps consume their own size, while fixed-size slots would reserve the maximum App size for every entry.
 - Reclamation needs no general allocator because page navigation is already LIFO.
 
-The tradeoff is that only the top App can be destroyed; a page cannot be removed from the middle. The total size and alignment padding of all live Apps must fit in the arena.
+Destruction follows stack order and applies to the top App. The total size and alignment padding of all live Apps must fit in the arena.
 
 ## Factory and custom construction
 
@@ -46,9 +46,7 @@ AppItem item = AppItem::make<MyApp>(
 
 The thunk may construct exactly the declared concrete type in `storage`, or return null without constructing anything.
 
-## Measurements and target platforms
-
-One Apple arm64 Debug measurement for `v0.3.1-beta` was `ApplicationStack=4416`, `ViewManager=4608`, and `PixelUI=9216` bytes, including a 4096-byte arena. This is not a guarantee for an MCU ABI; measure again with the target compiler.
+Measure the resulting object sizes with the target compiler:
 
 ```bash
 ./build/tests/memory_metrics

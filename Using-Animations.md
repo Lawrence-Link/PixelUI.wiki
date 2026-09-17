@@ -2,13 +2,13 @@
 
 # Using Animations
 
-A common PixelUI animation changes an `int32_t` from A to B over a duration. Easing uses fixed-point calculations, and animation objects live directly in the fixed-capacity `AnimationManager`.
+PixelUI defines an Animation as changing an `int32_t` value from A to B over a duration. Easing uses fixed-point calculations, and Animation objects live directly in the fixed-capacity `AnimationManager`.
 
 ![Animation demo](https://github.com/Lawrence-Link/PixelUI/blob/v0.3.1-beta/doc/img/animation_wiki.gif?raw=true)
 
-*In this demo, motion parameters are ordinary `int32_t` members read by the App during each draw.*
+## API overview
 
-*The older AnimationManager diagram still captures the basic idea: `animate()` creates entries updated by one manager. The current implementation uses fixed-capacity inline `CallbackAnimation` objects, so do not interpret the long slots in that diagram as a heap-allocated pointer container.*
+PixelUI provides overloads for one animated value, two animated values, and a custom value callback.
 
 ## One value
 
@@ -21,7 +21,7 @@ if (!ui.animate(panelX, 0, 400, EasingType::EASE_OUT_CUBIC)) {
 }
 ```
 
-`animate()` returns `bool`. When all `PIXELUI_MAX_ANIMATION_COUNT` slots are occupied, it returns `false`, and the original variable does not automatically reach its final value.
+`animate()` returns `bool`. When all `PIXELUI_MAX_ANIMATION_COUNT` slots are occupied, it returns `false` and leaves the original variable unchanged. The caller can set the final value or report the capacity failure.
 
 ## Two values
 
@@ -32,7 +32,7 @@ if (!ui.animate(x, y, 32, 20, 500, EasingType::EASE_IN_OUT_QUAD)) {
 }
 ```
 
-This overload requires two free slots at once. Otherwise it fails without starting only X or only Y.
+This overload reserves two slots atomically. Fewer than two available slots produce `false` and leave both animations unstarted.
 
 ## Custom callback
 
@@ -51,17 +51,26 @@ The callback is stored in `etl::inplace_function<..., CALLBACK_STORAGE_SIZE>`. A
 
 ## Easing
 
-`LINEAR`, `EASE_IN_QUAD`, `EASE_OUT_QUAD`, `EASE_IN_OUT_QUAD`, `EASE_IN_CUBIC`, `EASE_OUT_CUBIC`, `EASE_IN_OUT_CUBIC`, and `EASE_OUT_BOUNCE` can be passed directly to `animate()`.
+| Easing type | Motion profile |
+| :--- | :--- |
+| `LINEAR` | Constant speed |
+| `EASE_IN_QUAD` | Slow start with quadratic acceleration |
+| `EASE_OUT_QUAD` | Fast start with quadratic deceleration |
+| `EASE_IN_OUT_QUAD` | Slow start, acceleration through the middle, and slow finish |
+| `EASE_IN_CUBIC` | Very slow start with strong cubic acceleration |
+| `EASE_OUT_CUBIC` | Fast start with strong cubic deceleration |
+| `EASE_IN_OUT_CUBIC` | Very slow start, strong acceleration, and slow finish |
+| `EASE_OUT_BOUNCE` | Fast arrival followed by several elastic bounces |
 
 ## Refresh and markDirty()
 
-AnimationManager updates values and marks the UI dirty when deadlines are reached, so continuous drawing is not required. Call `ui.markDirty()` after ordinary application state changes. See [Event-driven rendering](Event-Driven-Rendering) for scheduling rules.
+AnimationManager updates values and marks the UI dirty when deadlines are reached. Ordinary application state changes use `ui.markDirty()` to request a new frame. See [Event-driven rendering](Event-Driven-Rendering) for scheduling rules.
 
 ## Protection and cleanup
 
-- `PROTECTION::PROTECTED` only prevents `clearUnprotectedAnimations()` from removing an Animation.
+- `PROTECTION::PROTECTED` preserves an Animation during `clearUnprotectedAnimations()`.
 - `clearAllAnimations()` removes every Animation, including protected ones.
-- ViewManager clears Animations during App transitions and exit. Protection does not allow an Animation to outlive a destroyed App.
-- `clearAnimationProtection()` only removes protection flags; it does not delete Animations immediately.
+- ViewManager clears Animations during App transitions and exit, keeping target lifetimes within the owning App.
+- `clearAnimationProtection()` removes protection flags while leaving the Animations active.
 
-Animations hold references to their target variables. Be especially careful when a target is not an App member.
+Animations hold references to their target variables. App members normally provide the required lifetime through completion or cleanup.

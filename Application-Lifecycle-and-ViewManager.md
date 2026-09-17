@@ -2,7 +2,7 @@
 
 # Application Lifecycle and ViewManager
 
-`ViewManager` manages a LIFO App stack. Opening a new App does not destroy the App below it; the lower App is paused instead.
+`ViewManager` manages a LIFO App stack. Opening a new App pauses the App below it and keeps that lower App in the stack.
 
 ![](images/app_lifecycle.png)
 
@@ -32,11 +32,11 @@ auto direct = views.push<MyApp>(ui, parameters);
 | `ConstructionFailed` | The factory could not construct the object |
 | `TransitionInProgress` | A page is being committed or waiting for fade completion |
 
-Capacity failures are normal observable results and should not be ignored.
+Capacity failures are observable results. Handle each `LaunchResult` at the navigation call site.
 
-## Nested navigation is rejected
+## Nested navigation
 
-Do not synchronously push or pop during `onEnter()`, `onExit()`, `onPause()`, `onResume()`, App construction or destruction, or another navigation call. A transition guard makes ViewManager reject nested requests instead of operating on a half-committed stack.
+ViewManager accepts navigation after the current lifecycle or navigation call returns. A transition guard rejects synchronous push or pop requests from `onEnter()`, `onExit()`, `onPause()`, `onResume()`, App construction or destruction, and other navigation calls, preserving a fully committed stack.
 
 When a lifecycle callback must navigate elsewhere, record a pending action and run it from the main loop after the current call stack returns.
 
@@ -48,4 +48,4 @@ When pushing over a visible App, the new App first enters `m_pendingEnter`. `ren
 
 ## Cleanup before destruction
 
-During pop, ViewManager clears drawable, exit callback, Animation, Coroutine, Focus, and Popup references before calling the concrete App destructor and restoring the arena marker. Never retain an `IApplication*` returned by a query across a pop.
+During pop, ViewManager clears drawable, exit callback, Animation, Coroutine, Focus, and Popup references before calling the concrete App destructor and restoring the arena marker. An `IApplication*` returned by a query remains valid only until the corresponding App is popped.

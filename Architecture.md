@@ -2,7 +2,7 @@
 
 # PixelUI Architecture
 
-This page does not list every member of every class. It provides the most important mental model for the framework.
+This page presents the main runtime relationships among PixelUI's managers, input path, and rendering path.
 
 ![PixelUI architecture overview](images/pixelui-architecture.png)
 

@@ -2,14 +2,14 @@
 
 # Quick Start
 
-First connect PixelUI's display, time, input, and rendering paths. Tickless mode is currently experimental and has not been tested.
+First connect PixelUI's display, time, input, and rendering paths. Tickless is an optional low-power scheduling mode; validate its wakeup path on the target platform before enabling it.
 
 ## 1. Prepare dependencies
 
 PixelUI depends on U8g2 and ETL. The main repository includes them as submodules:
 
 ```bash
-git clone --branch v0.3.1-beta --recursive https://github.com/Lawrence-Link/PixelUI.git
+git clone --recursive https://github.com/Lawrence-Link/PixelUI.git
 cd PixelUI
 git submodule update --init --recursive
 ```
@@ -38,9 +38,9 @@ U8G2 u8g2;
 PixelUI ui(u8g2);
 ```
 
-`U8G2` must outlive `PixelUI`. This is normally straightforward in an embedded system. `PixelUI` contains the App arena and all managers inline; it is not a small handle. Prefer global or static storage instead of a small RTOS task stack.
+`U8G2` must outlive `PixelUI`. This is normally straightforward in an embedded system. `PixelUI` contains the App arena and all managers inline, so global or static storage is usually more suitable than a small RTOS task stack.
 
-In the current version, `begin()` is a reserved empty initialization point. It does not initialize U8g2 or launch an App for you.
+Complete U8g2 hardware initialization before calling `ui.begin()`. `begin()` reads the actual display dimensions and initializes the Canvas display size and camera viewport. U8g2 initialization and the first App launch remain host responsibilities.
 
 ## 4. Understand how PixelUI runs
 

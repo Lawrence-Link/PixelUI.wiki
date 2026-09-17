@@ -10,7 +10,7 @@ using VoidCallback  = etl::inplace_function<void(), CALLBACK_STORAGE_SIZE>;
 using ValueCallback = etl::inplace_function<void(int32_t), CALLBACK_STORAGE_SIZE>;
 ```
 
-This avoids `std::function` and ordinary heap allocation for individual callbacks, but it does not solve the lifetime of captured objects.
+Each callback uses fixed inline storage. Captured objects retain their original ownership and lifetime.
 
 ## Recommended App member capture
 
@@ -25,7 +25,7 @@ void onEnter(ExitCallback cb) override {
 }
 ```
 
-This capture is valid only while the Widget callback cannot outlive its App. See [App lifecycle and ViewManager](Application-Lifecycle-and-ViewManager) for the unified cleanup order before destruction.
+The Widget callback and its captured App share the App lifetime. See [App lifecycle and ViewManager](Application-Lifecycle-and-ViewManager) for the unified cleanup order before destruction.
 
 ## Common mistake
 
@@ -38,15 +38,15 @@ void configure() {
 }
 ```
 
-Likewise, do not pass a local character array to a Widget or Popup and then return, queue a reference to a local numeric value, or retain a pointer from `getCurrentApp()` across a pop.
+Widget and Popup buffers, queued numeric references, and pointers returned by `getCurrentApp()` require storage that covers their complete use. Function-local storage ends when its function returns, and App pointers expire when the App is popped.
 
 Numeric formatters, editor bindings, and edit sessions add the same kind of boundary. Formatter contexts, suffix strings and percentage ranges; binding value/changed contexts; and an injected `ValueEditSession&` are all non-owning. For queued Popups they must survive both the pending and active phases. Call `clearPopups()` before destroying a shorter-lived owner.
 
-A `ValueCallback` object is owned by its request and moved into the active Popup; it is not copied. Objects referenced by that callback's captures are still non-owning. Moving the callback therefore preserves callback storage semantics but does not extend the lifetime of captured Apps, buffers, or state.
+A request owns its `ValueCallback` object and moves it into the active Popup. Captured Apps, buffers, and state remain non-owning references with their original lifetimes.
 
 ## Inline capacity
 
-A large lambda may fail to fit in `etl::inplace_function` at compile time. Instead of globally increasing the capacity, it is usually better to capture only `this`, a pointer, or a small ID. See [Resource limits](Resource-Limits-and-Configuration) for the configured size.
+A large lambda may exceed `etl::inplace_function` capacity at compile time. Capturing `this`, a pointer, or a small ID keeps storage bounded. See [Resource limits](Resource-Limits-and-Configuration) for the configured size.
 
 ## Member declaration order
 

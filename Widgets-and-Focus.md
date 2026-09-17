@@ -41,7 +41,7 @@ private:
 };
 ```
 
-FocusManager belongs to `PixelUI`; individual Apps no longer create one. `ui.handleInput()` first lets FocusManager process `LEFT`, `RIGHT`, and `SELECT`, then passes unconsumed events to the current App.
+FocusManager belongs to `PixelUI`. `ui.handleInput()` first lets FocusManager process `LEFT`, `RIGHT`, and `SELECT`, then passes unconsumed events to the current App.
 
 ## Focusable state
 
@@ -56,7 +56,7 @@ FocusManager navigates only nodes that are focusable, visible, and enabled, and 
 
 ## Widget parent-child tree
 
-The Widget tree allocates no nodes and does not own child objects. It creates intrusive parent-child links between existing Widgets:
+The Widget tree uses intrusive parent-child links between caller-owned Widget objects, with no separate node allocation:
 
 ```cpp
 class PanelApp final : public IApplication {
@@ -111,7 +111,7 @@ Widgets are neither copyable nor movable. When a Widget is destroyed or detached
 | `CurveChart` | Line history chart | `StaticChartSeries::add`, window and history statistics |
 | `BitmapWidget` | Bitmap display | Configure the bitmap and display area |
 
-The callback type is PixelUI's `VoidCallback`, not `std::function`. Stored `const char*` strings and XBM pointers are also non-owning; do not point them at arrays that have left scope.
+Callbacks use PixelUI's fixed-capacity `VoidCallback`. Stored `const char*` strings and XBM pointers are non-owning and require backing storage that covers the Widget lifetime.
 
 Widgets that support `LoadTransition` play their entrance Animation by default. To start directly in the final state, call `widget.onLoad(LoadTransition::Immediate)`. Older names such as `TextButton::onLoadNoAnim()` and `Label::onLoadImmediately()` remain as compatibility interfaces, but new code should prefer `LoadTransition`. Not every Widget provides this overload; `ProgressBar`, for example, selects Animation behavior through its `useAnimation` constructor argument.
 
@@ -171,7 +171,7 @@ The `useAnimation` constructor argument defaults to `true`. In that mode, `onLoa
 
 ## Fixed Chart buffers
 
-Histogram and CurveChart do not allocate sample buffers on the heap. The caller provides storage:
+Histogram and CurveChart use sample storage provided by the caller:
 
 ```cpp
 StaticChartSeries<76> samples_;
